@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المسلم المصلي</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;800&display=swap');
+
+        :root {
+            --primary: #0f4c3a;
+            --secondary: #c5a059;
+            --bg-color: #f4f4f4;
+            --text-color: #333;
+            --card-bg: #ffffff;
+            --modal-bg: rgba(255, 255, 255, 0.95);
+            --gradient: linear-gradient(135deg, #1e3c72, #2a5298, #0f4c3a);
+        }
+
+        body.dark-mode {
+            --primary: #4caf50;
+            --secondary: #ffd700;
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --modal-bg: rgba(30, 30, 30, 0.95);
+            --gradient: linear-gradient(135deg, #000000, #1a1a1a, #0f4c3a);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            outline: none;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--gradient);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            transition: 0.3s;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #welcome-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--gradient); z-index: 2000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; color: white;
+        }
+        #welcome-screen input {
+            padding: 15px; border-radius: 30px; border: none; width: 80%; max-width: 300px;
+            margin: 20px 0; font-family: 'Cairo'; font-size: 1.1rem; text-align: center;
+        }
+        #welcome-screen button {
+            background: var(--secondary); color: #000; padding: 10px 40px; border-radius: 30px;
+            border: none; font-weight: bold; font-size: 1.2rem; cursor: pointer; transition: 0.3s;
+        }
+
+        .app-container {
+            width: 100%; max-width: 500px; background: var(--card-bg); border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); overflow: hidden; display: none;
+            flex-direction: column; max-height: 95vh; transition: 0.3s;
+        }
+
+        header {
+            background: var(--primary); color: white; padding: 15px; text-align: center;
+        }
+        .user-greeting { font-size: 0.9rem; color: var(--secondary); margin-bottom: 5px; }
+        header h1 { font-family: 'Amiri'; font-size: 1.8rem; }
+
+        nav {
+            display: flex; overflow-x: auto; background: var(--card-bg); padding: 10px 5px;
+            border-bottom: 1px solid #ddd; scrollbar-width: none;
+        }
+        nav::-webkit-scrollbar { display: none; }
+        nav button {
+            background: none; border: none; font-family: 'Cairo'; font-weight: 600;
+            color: var(--text-color); padding: 8px 15px; cursor: pointer; white-space: nowrap;
+            opacity: 0.7; transition: 0.3s;
+        }
+        nav button.active { opacity: 1; color: var(--primary); border-bottom: 3px solid var(--secondary); }
+
+        .content-section { display: none; padding: 15px; overflow-y: auto; height: 60vh; }
+        .content-section.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .dhikr-card {
+            background: var(--bg-color); border-radius: 10px; padding: 15px; margin-bottom: 10px;
+            border-right: 4px solid var(--secondary); cursor: pointer; transition: 0.2s;
+        }
+        .dhikr-card.completed { opacity: 0.5; background: #dcedc8; border-color: green; }
+        body.dark-mode .dhikr-card.completed { background: #1b5e20; }
+        
+        .dhikr-text { font-family: 'Amiri'; font-size: 1.2rem; line-height: 1.8; margin-bottom: 10px; }
+        .counter-badge {
+            background: var(--primary); color: white; padding: 2px 10px; border-radius: 10px; font-size: 0.9rem;
+        }
+
+        .controls-row { display: flex; justify-content: space-between; margin-bottom: 15px; }
+        .action-btn {
+            background: var(--primary); color: white; border: none; padding: 8px 15px;
+            border-radius: 5px; cursor: pointer; font-size: 0.9rem;
+        }
+        .action-btn.danger { background: #d32f2f; }
+
+        .sebha-container { text-align: center; padding: 30px; }
+        .sebha-display {
+            font-size: 4rem; font-weight: bold; color: var(--primary); margin: 20px 0; font-family: 'Amiri';
+        }
+        .sebha-btn {
+            width: 150px; height: 150px; border-radius: 50%; background: var(--gradient);
+            border: 5px solid var(--secondary); color: white; font-size: 1.5rem; cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3); transition: transform 0.1s;
+        }
+        .sebha-btn:active { transform: scale(0.95); }
+
+        .setting-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px; background: var(--bg-color); border-radius: 10px; margin-bottom: 10px;
+        }
+        
+        .switch { position: relative; display: inline-block; width: 50px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; transition: .4s; border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px;
+            background-color: white; transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 3000;
+            display: none; justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: var(--modal-bg); padding: 30px; border-radius: 15px;
+            text-align: center; width: 90%; max-width: 400px; color: var(--text-color);
+        }
+        .btn-group { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+        .modal-btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; color: white; }
+        .btn-yes { background: var(--primary); }
+        .btn-no { background: #d32f2f; }
+
+        .footer {
+            text-align: center; padding: 10px; font-size: 0.7rem; color: #777;
+            background: var(--bg-color); border-top: 1px solid #ddd;
+        }
+        .brand { font-weight: bold; color: var(--secondary); letter-spacing: 1px; }
+
+    </style>
+</head>
+<body>
+
+    <div id="welcome-screen">
+        <div style="font-size: 3rem;">🕌</div>
+        <h1>أهلاً بك في المسلم المصلي</h1>
+        <p>رفيقك اليومي للذكر والصلاة</p>
+        <input type="text" id="nameInput" placeholder="اكتب اسمك هنا..." autocomplete="off">
+        <button onclick="enterApp()">دخول</button>
+    </div>
+
+    <div class="app-container" id="mainApp">
+        <header>
+            <div class="user-greeting" id="headerGreeting">أهلاً بك</div>
+            <h1>المسلم المصلي</h1>
+            <div id="nextPrayerDisplay" style="font-size: 0.9rem; margin-top: 5px;">...</div>
+        </header>
+
+        <nav>
+            <button class="active" onclick="showSection('home')">🏠 الرئيسية</button>
+            <button onclick="showSection('morning')">☀️ الصباح</button>
+            <button onclick="showSection('evening')">🌙 المساء</button>
+            <button onclick="showSection('sebha')">📿 السبحة</button>
+            <button onclick="showSection('settings')">⚙️ الإعدادات</button>
+        </nav>
+
+        <div id="home" class="content-section active">
+            <h3 style="text-align: center; color: var(--primary); margin-bottom: 10px;">مواقيت الصلاة</h3>
+            <div id="prayer-list">جاري التحميل...</div>
+        </div>
+
+        <div id="morning" class="content-section">
+            <div class="controls-row">
+                <h3>أذكار الصباح الكاملة</h3>
+                <button class="action-btn danger" onclick="resetAdhkar('morning')">بدء جديد ↺</button>
+            </div>
+            <div id="morning-list"></div>
+        </div>
+
+        <div id="evening" class="content-section">
+            <div class="controls-row">
+                <h3>أذكار المساء الكاملة</h3>
+                <button class="action-btn danger" onclick="resetAdhkar('evening')">بدء جديد ↺</button>
+            </div>
+            <div id="evening-list"></div>
+        </div>
+
+        <div id="sebha" class="content-section">
+            <div class="sebha-container">
+                <h3>السبحة الإلكترونية</h3>
+                <div class="sebha-display" id="sebhaCount">0</div>
+                <button class="sebha-btn" onclick="incrementSebha()">سبّح</button>
+                <div style="margin-top: 20px;">
+                    <button class="action-btn danger" onclick="resetSebha()">تصفير العداد</button>
+                    <p style="margin-top: 10px; font-size: 0.8rem; color: #777;">يتم حفظ التقدم تلقائياً</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="settings" class="content-section">
+            <h3 style="margin-bottom: 20px; text-align: center;">الإعدادات</h3>
+            <div class="setting-item">
+                <span>تغيير الاسم</span>
+                <input type="text" id="settingsName" style="padding: 5px; width: 100px; text-align: center; border-radius: 5px; border:1px solid #ccc;">
+            </div>
+            <div class="setting-item">
+                <span>الوضع الداكن (الليلي)</span>
+                <label class="switch">
+                    <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <span>إشعارات الصلاة</span>
+                <label class="switch">
+                    <input type="checkbox" id="notifToggle" onchange="toggleNotif()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="action-btn" onclick="saveSettings()">حفظ الإعدادات</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            Powered by <span class="brand">TIK MOZA</span>
+        </div>
+    </div>
+
+    <div class="modal" id="prayerModal">
+        <div class="modal-content">
+            <h2 style="color: var(--primary);">حان موعد صلاة <span id="modalPrayerName"></span></h2>
+            <p>حي على الصلاة، حي على الفلاح</p>
+            <hr style="margin: 15px 0; border: 0; border-top: 1px solid #ddd;">
+            <h3>هل أديت الصلاة؟</h3>
+            <div class="btn-group">
+                <button class="modal-btn btn-yes" onclick="answerPrayer(true)">نعم صليت</button>
+                <button class="modal-btn btn-no" onclick="answerPrayer(false)">لا لم أصلي</button>
+            </div>
+            <p id="warningText" style="color: red; font-weight: bold; margin-top: 10px; display: none;">⚠️ ويل للمصلين الذين هم عن صلاتهم ساهون.. قم وصلِّ الآن!</p>
+        </div>
+    </div>
+
+    <audio id="adhanAudio" src="https://media.blubrry.com/muslim_central_quran/podcasts.qurancentral.com/mishary-rashid-alafasy/adhan/mishary-rashid-alafasy-adhan-01.mp3" preload="none"></audio>
+
+    <script>
+        // --- البيانات الكاملة للأذكار ---
+        const adhkarData = {
+            morning: [
+                { id: "m1", text: "أَعُوذُ بِاللهِ مِنْ الشَّيْطَانِ الرَّجِيمِ، بِسْمِ اللهِ الرَّحْمنِ الرَّحِيم  (اللّهُ لاَ إِلهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ)", count: 1 },
+                { id: "m2", text: "بِسْمِ اللهِ الرَّحْمنِ الرَّحِيم (قُلْ هُوَ ٱللَّهُ أَحَدٌ، ٱللَّهُ ٱلصَّمَدُ، لَمْ يَلِدْ وَلَمْ يُولَدْ، وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ). (3 مرات)", count: 3 },
+                { id: "m3", text: "بِسْمِ اللهِ الرَّحْمنِ الرَّحِيم (قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ، مِن شَرِّ مَا خَلَقَ، وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ، وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ، وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ). (3 مرات)", count: 3 },
+                { id: "m4", text: "بِسْمِ اللهِ الرَّحْمنِ الرَّحِيم (قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ، مَلِكِ ٱلنَّاسِ، إِلَٰهِ ٱلنَّاسِ، مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ، ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ، مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ). (3 مرات)", count: 3 },
+                { id: "m5", text: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ.", count: 1 },
+                { id: "m6", text: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.", count: 1 },
+                { id: "m7", text: "اللَّهُمَّ أَنْتَ رَبِّي لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ. (سيد الاستغفار)", count: 1 },
+                { id: "m8", text: "اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللهُ لاَ إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ. (4 مرات)", count: 4 },
+                { id: "m9", text: "اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ.", count: 1 },
+                { id: "m10", text: "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ. (3 مرات)", count: 3 },
+                { id: "m11", text: "حَسْبِيَ اللهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ. (7 مرات)", count: 7 },
+                { id: "m12", text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي.", count: 1 },
+                { id: "m13", text: "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَاوَاتِ وَالأَرْضِ رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ.", count: 1 },
+                { id: "m14", text: "بِسْمِ اللهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ. (3 مرات)", count: 3 },
+                { id: "m15", text: "رَضِيتُ بِاللهِ رَبّاً، وَبِالإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ صلى الله عليه وسلم نَبِيّاً. (3 مرات)", count: 3 },
+                { id: "m16", text: "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.", count: 1 },
+                { id: "m17", text: "أَصْبَحْنَا عَلَى فِطْرَةِ الإِسْلاَمِ، وَعَلَى كَلِمَةِ الإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صلى الله عليه وسلم، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشْرِكِينَ.", count: 1 },
+                { id: "m18", text: "سُبْحَانَ اللهِ وَبِحَمْدِهِ. (100 مرة)", count: 100 },
+                { id: "m19", text: "لاَ إِلَهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. (10 مرات)", count: 10 },
+                { id: "m20", text: "سُبْحَانَ اللهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ. (3 مرات)", count: 3 },
+                { id: "m21", text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً.", count: 1 },
+                { id: "m22", text: "أَسْتَغْفِرُ اللهَ وَأَتُوبُ إِلَيْهِ. (100 مرة)", count: 100 },
+                { id: "m23", text: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ. (10 مرات)", count: 10 }
+            ],
+            evening: [
+                { id: "e1", text: "آية الكرسي: (اللّهُ لاَ إِلهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ...)", count: 1 },
+                { id: "e2", text: "سورة الإخلاص (3 مرات)", count: 3 },
+                { id: "e3", text: "سورة الفلق (3 مرات)", count: 3 },
+                { id: "e4", text: "سورة الناس (3 مرات)", count: 3 },
+                { id: "e5", text: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ.", count: 1 },
+                { id: "e6", text: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ.", count: 1 },
+                { id: "e7", text: "اللَّهُمَّ أَنْتَ رَبِّي لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ. (سيد الاستغفار)", count: 1 },
+                { id: "e8", text: "اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللهُ لاَ إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ. (4 مرات)", count: 4 },
+                { id: "e9", text: "اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ.", count: 1 },
+                { id: "e10", text: "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ. (3 مرات)", count: 3 },
+                { id: "e11", text: "حَسْبِيَ اللهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ. (7 مرات)", count: 7 },
+                { id: "e12", text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي.", count: 1 },
+                { id: "e13", text: "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَاوَاتِ وَالأَرْضِ رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ.", count: 1 },
+                { id: "e14", text: "بِسْمِ اللهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ. (3 مرات)", count: 3 },
+                { id: "e15", text: "رَضِيتُ بِاللهِ رَبّاً، وَبِالإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ صلى الله عليه وسلم نَبِيّاً. (3 مرات)", count: 3 },
+                { id: "e16", text: "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.", count: 1 },
+                { id: "e17", text: "أَعُوذُ بِكَلِمَاتِ اللهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ. (3 مرات)", count: 3 },
+                { id: "e18", text: "سُبْحَانَ اللهِ وَبِحَمْدِهِ. (100 مرة)", count: 100 },
+                { id: "e19", text: "لاَ إِلَهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. (10 مرات)", count: 10 },
+                { id: "e20", text: "أَسْتَغْفِرُ اللهَ وَأَتُوبُ إِلَيْهِ. (100 مرة)", count: 100 },
+                { id: "e21", text: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ. (10 مرات)", count: 10 }
+            ]
+        };
+
+        let userData = {
+            name: "",
+            darkMode: false,
+            notifications: true,
+            sebhaCount: 0,
+            adhkarProgress: {}, 
+            location: { lat: 30.0444, lng: 31.2357 }
+        };
+
+        let prayerTimes = null;
+
+        window.onload = function() {
+            loadUserData();
+            if (userData.name) {
+                document.getElementById('welcome-screen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'flex';
+                initApp();
+            }
+        };
+
+        function enterApp() {
+            const name = document.getElementById('nameInput').value.trim();
+            if (name) {
+                userData.name = name;
+                saveUserData();
+                document.getElementById('welcome-screen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'flex';
+                initApp();
+                if("Notification" in window) Notification.requestPermission();
+            } else {
+                alert("المرجو كتابة اسمك");
+            }
+        }
+
+        function initApp() {
+            applySettingsUI();
+            fetchPrayerTimes();
+            renderAdhkar('morning');
+            renderAdhkar('evening');
+            updateSebhaUI();
+            setInterval(checkPrayerTime, 60000); 
+        }
+
+        function saveUserData() {
+            localStorage.setItem('muslimAppUser', JSON.stringify(userData));
+        }
+
+        function loadUserData() {
+            const data = localStorage.getItem('muslimAppUser');
+            if (data) {
+                userData = JSON.parse(data);
+            }
+        }
+
+        function applySettingsUI() {
+            document.getElementById('headerGreeting').textContent = `أهلاً بك يا ${userData.name}`;
+            document.getElementById('settingsName').value = userData.name;
+            document.getElementById('darkModeToggle').checked = userData.darkMode;
+            document.getElementById('notifToggle').checked = userData.notifications;
+            
+            if (userData.darkMode) document.body.classList.add('dark-mode');
+            else document.body.classList.remove('dark-mode');
+        }
+
+        function saveSettings() {
+            userData.name = document.getElementById('settingsName').value;
+            userData.darkMode = document.getElementById('darkModeToggle').checked;
+            userData.notifications = document.getElementById('notifToggle').checked;
+            saveUserData();
+            applySettingsUI();
+            alert("تم حفظ الإعدادات بنجاح");
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.getElementById('darkModeToggle').checked;
+            if(isDark) document.body.classList.add('dark-mode');
+            else document.body.classList.remove('dark-mode');
+        }
+
+        function toggleNotif() {
+             if(document.getElementById('notifToggle').checked && Notification.permission !== "granted") {
+                 Notification.requestPermission();
+             }
+        }
+
+        function incrementSebha() {
+            userData.sebhaCount++;
+            updateSebhaUI();
+            saveUserData();
+            if(navigator.vibrate) navigator.vibrate(20);
+        }
+
+        function resetSebha() {
+            if(confirm("هل أنت متأكد من تصفير العداد؟")) {
+                userData.sebhaCount = 0;
+                updateSebhaUI();
+                saveUserData();
+            }
+        }
+
+        function updateSebhaUI() {
+            document.getElementById('sebhaCount').textContent = userData.sebhaCount;
+        }
+
+        function renderAdhkar(type) {
+            const list = document.getElementById(`${type}-list`);
+            list.innerHTML = '';
+            
+            adhkarData[type].forEach(dhikr => {
+                const key = `${type}-${dhikr.id}`;
+                let currentCount = userData.adhkarProgress[key] !== undefined ? userData.adhkarProgress[key] : dhikr.count;
+                
+                const card = document.createElement('div');
+                card.className = `dhikr-card ${currentCount === 0 ? 'completed' : ''}`;
+                card.id = `card-${key}`;
+                card.onclick = () => handleDhikrClick(key, card);
+
+                card.innerHTML = `
+                    <div class="dhikr-text">${dhikr.text}</div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:0.8rem; color:#777; font-weight:bold;">التكرار: ${dhikr.count}</span>
+                        <span class="counter-badge" id="badge-${key}">${currentCount}</span>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function handleDhikrClick(key, card) {
+            let current = parseInt(document.getElementById(`badge-${key}`).textContent);
+            if (current > 0) {
+                current--;
+                document.getElementById(`badge-${key}`).textContent = current;
+                userData.adhkarProgress[key] = current;
+                saveUserData();
+                
+                if (current === 0) {
+                    card.classList.add('completed');
+                    if(navigator.vibrate) navigator.vibrate(50);
+                }
+            }
+        }
+
+        function resetAdhkar(type) {
+            if(confirm("هل تريد بدء أذكار " + (type==='morning'?'الصباح':'المساء') + " من جديد؟")) {
+                adhkarData[type].forEach(d => {
+                    userData.adhkarProgress[`${type}-${d.id}`] = d.count;
+                });
+                saveUserData();
+                renderAdhkar(type);
+            }
+        }
+
+        async function fetchPrayerTimes() {
+            try {
+                const date = Math.floor(Date.now() / 1000);
+                const url = `https://api.aladhan.com/v1/timings/${date}?latitude=${userData.location.lat}&longitude=${userData.location.lng}&method=5`;
+                const res = await fetch(url);
+                const data = await res.json();
+                prayerTimes = data.data.timings;
+                renderPrayerList();
+            } catch (e) {
+                document.getElementById('prayer-list').innerHTML = "فشل تحميل المواقيت، تأكد من الإنترنت";
+            }
+        }
+
+        function renderPrayerList() {
+            const container = document.getElementById('prayer-list');
+            container.innerHTML = '';
+            const prayers = { Fajr: "الفجر", Sunrise: "الشروق", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" };
+            
+            for (let [eng, ar] of Object.entries(prayers)) {
+                const time = prayerTimes[eng];
+                const div = document.createElement('div');
+                div.style.cssText = "display:flex; justify-content:space-between; padding:10px; border-bottom:1px solid #eee;";
+                div.innerHTML = `<span>${ar}</span> <span>${formatTime(time)}</span>`;
+                container.appendChild(div);
+            }
+        }
+
+        function formatTime(time24) {
+            let [h, m] = time24.split(':');
+            h = parseInt(h);
+            const suffix = h >= 12 ? 'م' : 'ص';
+            h = h % 12 || 12;
+            return `${h}:${m} ${suffix}`;
+        }
+
+        function checkPrayerTime() {
+            if(!prayerTimes || !userData.notifications) return;
+            
+            const now = new Date();
+            const current = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            const prayers = { Fajr: "الفجر", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" };
+
+            for(let [eng, ar] of Object.entries(prayers)) {
+                if(prayerTimes[eng] === current) {
+                    triggerAdhan(ar);
+                }
+            }
+        }
+
+        function triggerAdhan(prayerName) {
+            const audio = document.getElementById('adhanAudio');
+            audio.play().catch(e => console.log("الصوت يحتاج تفاعل مسبق"));
+
+            document.getElementById('modalPrayerName').textContent = prayerName;
+            document.getElementById('warningText').style.display = 'none';
+            document.getElementById('prayerModal').style.display = 'flex';
+
+            if(Notification.permission === "granted") {
+                new Notification(`حان موعد صلاة ${prayerName}`);
+            }
+        }
+
+        function answerPrayer(didPray) {
+            if(didPray) {
+                document.getElementById('prayerModal').style.display = 'none';
+                document.getElementById('adhanAudio').pause();
+                document.getElementById('adhanAudio').currentTime = 0;
+                alert("تقبل الله منك! 🕌");
+            } else {
+                document.getElementById('warningText').style.display = 'block';
+            }
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            
+            const map = { 'home':0, 'morning':1, 'evening':2, 'sebha':3, 'settings':4 };
+            document.querySelectorAll('nav button')[map[id]].classList.add('active');
+        }
+
+    </script>
+</body>
+</html>
